@@ -1,6 +1,6 @@
-from langchain_community.llms import Ollama
+from langchain_ollama import OllamaLLM
 
-llm = Ollama(model="llama3:8b")
+llm = OllamaLLM(model="llama3:8b")
 
 def extract_symptoms(text: str):
     prompt = f"""

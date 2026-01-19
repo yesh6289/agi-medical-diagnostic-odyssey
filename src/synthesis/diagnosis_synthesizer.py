@@ -1,11 +1,13 @@
-from langchain_community.llms import Ollama
+from langchain_ollama import OllamaLLM
 
-llm = Ollama(model="llama3:8b")
+llm = OllamaLLM(model="llama3:8b")
 
-def synthesize(hypotheses):
+def synthesize(reasoning_state):
     prompt = f"""
-Based on the following reasoning, list possible diagnoses ranked:
+        You are an attending physician.
+        Based on the multi-agent analysis below,
+        produce a ranked list of possible diagnoses with reasoning.
 
-{hypotheses}
-"""
+        {reasoning_state}
+    """
     return llm.invoke(prompt)
