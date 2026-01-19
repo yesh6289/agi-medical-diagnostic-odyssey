@@ -1,0 +1,4 @@
+Patient is a 2-year-old male with hypotonia and skin rash.
+At age 4, patient developed recurrent seizures.
+At age 6, ECG revealed cardiac arrhythmia.
+Family history shows sudden cardiac death in a maternal uncle.

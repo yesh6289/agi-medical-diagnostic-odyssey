@@ -1,0 +1,32 @@
+# Core Python utilities
+numpy
+pandas
+requests
+
+# Local LLM integration (Ollama)
+langchain
+langchain-community
+langgraph
+
+# Vector database for RAG
+chromadb
+
+# Embeddings
+sentence-transformers
+
+# NLP and text processing
+spacy
+
+# PDF parsing
+pdfplumber
+pypdf
+
+# Graph-based timeline modeling
+networkx
+
+# JSON handling and serialization
+ujson
+
+# Progress bars and logging (optional but useful)
+tqdm
+loguru
