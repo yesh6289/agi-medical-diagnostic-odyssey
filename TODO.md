@@ -2,310 +2,277 @@
 
 ## AGI-Inspired Cross-Specialty Reasoning System for Rare Disease Diagnosis
 
-This document provides a complete step-by-step task list for implementing the project locally, aligned with the system architecture, models, tools, and libraries.
+This document provides a step-by-step implementation plan for building an
+AGI-inspired multi-agent medical reasoning system using cloud-hosted LLMs,
+RAG architecture, and collaborative specialist agents.
 
 ---
 
 ## PHASE 0: Project Setup and Environment
 
-### Repository and Environment Setup
+### Repository Setup
 
-* Create a GitHub repository
-* Initialize Python virtual environment
-* Create the following folder structure:
+- Create GitHub repository
+- Add README.md and project description
+- Add .gitignore (exclude .env, outputs, virtual env)
 
-```
-src/
-  ingestion/
-  timeline/
-  rag/
-  agents/
-  orchestrator/
-  react_loop/
-  synthesis/
-  output/
-data/
-  raw/
-  processed/
-  vectorstore/
-docs/
-TODO.md
-```
+### Python Environment
 
-### Dependency Installation
+- Create virtual environment
+- Install Python 3.10+
+- Install dependencies:
 
-* Install Python 3.10 or higher
-* Install Ollama locally
-* Pull a local LLM model:
+  - requests
+  - python-dotenv
+  - chromadb
+  - sentence-transformers
+  - spacy
+  - pdfplumber / PyPDF2
+  - networkx
+  - numpy
+  - pandas
+  - langchain (optional)
+  - logging utilities
 
-  * llama3:8b or mistral:7b
-* Install required Python libraries:
+### Cloud LLM Setup
 
-  * langgraph
-  * langchain
-  * chromadb
-  * sentence-transformers
-  * spacy
-  * pdfplumber or PyPDF2
-  * networkx
-  * numpy
-  * pandas
+- Create `.env` file with:
 
----
+OLLAMA_API_KEY=your_key_here
 
-## PHASE 1: Data Ingestion Layer (Clinical Intake)
 
-### Unstructured Data Collection
+- Configure Ollama cloud client:
 
-* Add sample unstructured medical notes (text files)
-* Add sample PDF discharge summaries
-* Generate synthetic patient data using Synthea (JSON format)
+  - host: https://ollama.com
+  - Authorization header with API key
+  - Use supported cloud models only
 
-### Clinical Data Parsing
+Example models:
 
-* Implement LLM-based parsing of medical text
-* Extract the following information:
-
-  * Symptoms
-  * Age or time references
-  * Clinical entities
-* Normalize symptom terminology
-
-Tools and Libraries:
-
-* Local LLM (Llama-3 or Mistral via Ollama)
-* spaCy
-* pdfplumber or PyPDF2
-* Python preprocessing scripts
+- mistralai/mistral-7b-instruct
+- meta-llama/llama-3-8b-instruct
 
 ---
 
-## PHASE 2: Timeline Generator (Temporal Memory Construction)
+## PHASE 1: Prompt Engineering Framework
 
-### Chronological Health Graph
+### Prompt Objectives
 
-* Convert extracted data into a structured timeline
-* Tag each symptom with:
-
-  * Age or year
-  * Associated medical specialty
-* Store timeline as structured JSON
-
-### Optional Graph Representation
-
-* Model symptom relationships using networkx
-* Connect symptoms across different years
-
-Tools and Libraries:
-
-* Python data structures
-* networkx
-* Local LLM with timeline extraction prompt
+- Clear specialist roles
+- No final diagnosis constraint
+- Cross-agent communication prompts
+- Structured output format
+- Concise instructions
 
 ---
 
-## PHASE 3: Knowledge Layer (RAG Architecture)
+## PHASE 2: Data Ingestion Layer
 
-### Knowledge Source Preparation
+### Data Sources
 
-* Collect OMIM disease summaries
-* Collect PubMed and NCBI abstracts
-* Curate rare disease clinical guidelines
+- Synthetic patient data (Synthea)
+- Sample clinical notes
+- ECG/Echo summaries (mock data)
 
-### Vector Store Creation
+### Data Processing
 
-* Generate embeddings using:
+- Extract symptoms
+- Extract timelines
+- Normalize terminology
+- Convert to structured JSON
 
-  * sentence-transformers/all-MiniLM-L6-v2
-* Store embeddings in ChromaDB
+Tools:
 
-### Semantic Retrieval
-
-* Implement symptom-based semantic search
-* Validate relevance of retrieved documents
-
-Tools and Libraries:
-
-* ChromaDB
-* SentenceTransformers
-* LangChain retriever
+- Python preprocessing scripts
+- spaCy (optional NER)
 
 ---
 
-## PHASE 4: Multi-Agent System (Medical Board)
+## PHASE 3: Timeline Construction
 
-### Base Agent Setup
+### Patient Timeline
 
-* Define a shared LLM interface
-* Implement a base agent class
+- Convert symptoms into chronological health graph
+- Tag by specialty:
 
-### Specialist Agent Implementation
+  - Cardiac
+  - Neurological
+  - Genetic
+  - Pediatric
 
-* Neurology Agent
-* Cardiology Agent
-* Genetics Agent
-* Pediatrics Agent
-* Skeptic (Red-Team) Agent
+### Optional Graph Modeling
 
-Agent Rules:
-
-* Each agent must use a strict domain-specific prompt
-* Agents cannot produce final diagnoses
-* Agents may query the RAG system when required
-
-Tools and Libraries:
-
-* LangGraph
-* Local LLM
-* RAG interface
+- Use networkx for symptom relationships
+- Track symptom evolution over time
 
 ---
 
-## PHASE 5: Orchestrator Agent (Lead Clinician)
+## PHASE 4: Knowledge Layer (RAG)
 
-### Orchestration Logic
+### Knowledge Sources
 
-* Implement global state memory including:
+- OMIM summaries
+- PubMed abstracts
+- Rare disease clinical references
 
-  * Active hypotheses
-  * Open diagnostic questions
-  * Confidence scores
-* Route tasks to appropriate specialist agents
-* Decide when to invoke RAG queries
-* Determine reasoning termination conditions
+### Vector Store
 
-Tools and Libraries:
+- Generate embeddings:
 
-* LangGraph state machine
-* Python decision logic
+  - sentence-transformers/all-MiniLM-L6-v2
 
----
+- Store in ChromaDB
 
-## PHASE 6: ReAct Reasoning Loop (Core AGI Engine)
+### Retrieval Tasks
 
-### ReAct Loop Implementation
-
-* Implement THINK step for hypothesis generation
-* Implement ACT step:
-
-  * Call specialist agents
-  * Query RAG system
-* Implement OBSERVE step to collect evidence
-* Implement REFLECT step:
-
-  * Revise hypotheses
-  * Invoke Skeptic Agent for critique
-
-### Loop Control
-
-* Add stopping criteria:
-
-  * Confidence threshold
-  * Maximum number of iterations
-
-Tools and Libraries:
-
-* LangGraph loops
-* LLM reasoning prompts
+- Symptom similarity search
+- Syndrome correlation support
+- Evidence grounding
 
 ---
 
-## PHASE 7: Diagnosis Synthesizer (Abstraction Layer)
+## PHASE 5: Multi-Agent System
 
-### Hypothesis Integration
+### Base Agent Implementation
 
-* Aggregate outputs from all agents
-* Rank possible diagnoses
-* Assign confidence scores
+- Cloud Ollama client wrapper
+- Shared prompt template
+- Role-specific system prompts
 
-Tools and Libraries:
+### Specialist Agents
 
-* Local LLM with summarization and ranking prompt
-* Python ranking logic
+- Neurology Agent
+- Cardiology Agent
+- Genetics Agent
+- Pediatrics Agent
+- Skeptic (Red-Team) Agent
 
----
+Rules:
 
-## PHASE 8: Explainable Output Layer
-
-### Diagnostic Report Generation
-
-* Generate structured outputs including:
-
-  * Ranked diagnoses
-  * Reasoning trace
-  * Evidence mapping
-  * Citations (OMIM and PubMed)
-* Export reports as:
-
-  * Markdown
-  * JSON
-
-Tools and Libraries:
-
-* Python reporting utilities
-* Markdown and JSON serialization
+- No final diagnosis
+- Structured reasoning output
+- Inter-agent questions allowed
 
 ---
 
-## PHASE 9: Human-in-the-Loop (Safety Layer)
+## PHASE 6: Orchestrator Agent
 
-### Manual Review
+### Responsibilities
 
-* Review diagnostic outputs
-* Validate reasoning traces
-* Record evaluation notes
-
-### Ethical Safeguards
-
-* Ensure system operates strictly as decision support
-* Prevent autonomous diagnosis without human review
+- Aggregate agent outputs
+- Maintain global reasoning state
+- Route inter-agent queries
+- Trigger RAG retrieval when needed
+- Manage reasoning iterations
 
 ---
 
-## PHASE 10: Evaluation and Experiments
+## PHASE 7: ReAct Reasoning Loop
 
-### Experimental Setup
+### Implementation
 
-* Compare single LLM vs multi-agent system
-* Compare with and without RAG
-* Evaluate early symptom input vs full timeline
-* Evaluate system with and without Skeptic Agent
+- THINK → Hypothesis generation
+- ACT → Call agents / RAG
+- OBSERVE → Collect outputs
+- REFLECT → Skeptic review
 
-### Evaluation Metrics
+Stopping Criteria:
 
-* Diagnostic accuracy
-* Rank of correct diagnosis
-* Hallucination rate
-* Reasoning trace quality
+- Confidence threshold
+- Max iteration limit
+- Evidence saturation
 
 ---
 
-## PHASE 11: Documentation and Research Paper
+## PHASE 8: Diagnosis Synthesis Layer
+
+### Output Integration
+
+- Combine agent insights
+- Rank possible diagnostic hypotheses
+- Highlight evidence and uncertainty
+- Avoid definitive diagnosis language
+
+Use orchestrator-level LLM reasoning.
+
+---
+
+## PHASE 9: Explainable Output Generation
+
+### Report Components
+
+- Ranked hypotheses
+- Reasoning trace
+- Evidence citations
+- Cross-agent insights
+
+Export formats:
+
+- Markdown report
+- JSON structured output
+
+---
+
+## PHASE 10: Human-in-the-Loop Safety
+
+### Validation Steps
+
+- Manual clinician-style review
+- Check reasoning consistency
+- Flag uncertain outputs
+
+Ensure:
+
+- Decision support only
+- No autonomous diagnosis
+
+---
+
+## PHASE 11: Evaluation Strategy
+
+### Experiments
+
+- Single LLM vs multi-agent
+- With vs without RAG
+- With vs without Skeptic agent
+- Early vs full timeline data
+
+### Metrics
+
+- Diagnostic accuracy
+- Ranking quality
+- Hallucination reduction
+- Explainability score
+
+---
+
+## PHASE 12: Documentation & Research Paper
 
 ### Documentation
 
-* System architecture description
-* AGI justification
-* Ethical considerations
+- Architecture explanation
+- AGI justification
+- Prompt engineering approach
+- Ethical considerations
 
-### Research Paper Writing
+### Research Paper Sections
 
-* Abstract
-* Introduction
-* Methodology
-* Experiments
-* Results
-* Conclusion
+- Abstract
+- Introduction
+- Methodology
+- Experiments
+- Results
+- Conclusion
 
 ---
 
-## FINAL VERIFICATION
+## FINAL VERIFICATION CHECKLIST
 
-* End-to-end pipeline runs locally
-* Multi-agent collaboration demonstrated
-* ReAct reasoning loop functional
-* Explainability preserved
-* AGI motivation clearly defensible
+- Cloud LLM integration working
+- Multi-agent communication functional
+- RAG retrieval operational
+- Explainable output generated
+- AGI justification clearly demonstrable
 
 ---
 

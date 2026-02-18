@@ -2,26 +2,43 @@
 
 ## Overview
 
-This project implements an AGI-inspired, multi-agent medical reasoning system designed to reduce the Diagnostic Odyssey faced by patients with rare genetic diseases. The system runs fully locally using open-source Large Language Models (LLMs), a Retrieval-Augmented Generation (RAG) pipeline, and an agentic reasoning workflow.
+This project implements an AGI-inspired multi-agent medical reasoning system
+designed to reduce the "Diagnostic Odyssey" experienced by patients with rare
+genetic diseases. The system combines Retrieval-Augmented Generation (RAG),
+multi-agent clinical reasoning, synthetic patient datasets, and cloud-hosted
+large language models.
 
-The system demonstrates cross-specialty reasoning, long-term temporal memory over patient history, tool-augmented reasoning using medical knowledge sources, and explainable diagnostic hypotheses. It is intended strictly for academic and research purposes.
+It demonstrates cross-specialty reasoning, explainable diagnostic hypothesis
+generation, and evidence-grounded clinical analysis. The system is intended
+strictly for academic and research purposes.
+
+---
+
+## Key Features
+
+- Multi-agent clinical reasoning (Cardiology, Neurology, Genetics, Pediatrics)
+- Skeptic (Red-Team) validation agent
+- Retrieval-Augmented Generation using Synthea dataset
+- Cloud-based open-source LLM integration via Ollama API
+- Explainable diagnostic hypothesis synthesis
+- Streamlit UI for user interaction
+- Research-focused AGI architecture
 
 ---
 
 ## System Requirements
 
-### Hardware Requirements
+### Hardware
 
-* Laptop or desktop computer (tested on Dell Inspiron class machines)
-* Minimum 8 GB RAM (16 GB recommended)
-* At least 15 GB free disk space
-* GPU optional; CPU-only execution supported
+- Standard laptop/desktop (tested on Dell Inspiron class machines)
+- Minimum 8 GB RAM (16 GB recommended)
+- 10+ GB disk space
 
-### Software Requirements
+### Software
 
-* Python 3.10 or higher
-* Ollama (local LLM runtime)
-* Internet connection for initial downloads
+- Python 3.10+
+- Internet connection (for cloud LLM access)
+- Git (recommended)
 
 ---
 
@@ -31,30 +48,43 @@ The system demonstrates cross-specialty reasoning, long-term temporal memory ove
 agi-med/
 │
 ├── src/
-│   ├── ingestion/
-│   ├── timeline/
-│   ├── rag/
-│   ├── agents/
-│   ├── orchestrator/
-│   ├── react_loop/
-│   ├── synthesis/
-│   └── output/
+│ ├── agents/
+│ ├── ingestion/
+│ ├── timeline/
+│ ├── rag/
+│ │ ├── build_rag_dataset.py
+│ │ └── retrieve_context.py
+│ ├── orchestrator/
+│ ├── react_loop/
+│ ├── synthesis/
+│ └── output/
+│
+├── prompts/
+│ ├── cardiology.md
+│ ├── neurology.md
+│ ├── genetics.md
+│ ├── pediatrics.md
+│ └── skeptic.md
 │
 ├── data/
-│   ├── raw/
-│   ├── processed/
-│   └── vectorstore/
+│ ├── synthea/
+│ │ ├── patients.csv
+│ │ ├── conditions.csv
+│ │ ├── observations.csv
+│ │ └── encounters.csv
+│ └── vectorstore/
 │
-├── docs/
-├── requirements.txt
+├── app.py
 ├── run_pipeline.py
+├── requirements.txt
 ├── TODO.md
 └── README.md
 ```
 
+
 ---
 
-## Creating and Activating Python Virtual Environment
+## Virtual Environment Setup
 
 ### Windows
 
@@ -63,6 +93,7 @@ python -m venv agi-med-env
 agi-med-env\Scripts\activate
 ```
 
+
 ### Linux / macOS
 
 ```
@@ -70,191 +101,216 @@ python3 -m venv agi-med-env
 source agi-med-env/bin/activate
 ```
 
-Verify the environment:
-
-```
-python --version
-```
-
 ---
 
-## Installing Python Dependencies
-
-Ensure the `requirements.txt` file is present in the project root and run:
+## Install Dependencies
 
 ```
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Optional spaCy language model installation:
+Optional spaCy model:
 
 ```
 python -m spacy download en_core_web_sm
 ```
 
----
-
-## Installing Ollama
-
-Ollama is used to run open-source Large Language Models locally.
-
-1. Visit [https://ollama.com/download](https://ollama.com/download)
-2. Download and install the appropriate version for your operating system
-3. Restart the terminal after installation
-
-Verify installation:
-
-```
-ollama --version
-```
 
 ---
 
-## Downloading LLM Models Using Ollama
+## Cloud LLM Setup (Ollama Cloud)
 
-### Recommended Model
-
-* Llama 3 8B (primary reasoning and orchestration model)
-
-Pull the model locally:
+Create `.env` file:
 
 ```
-ollama pull llama3:8b
+OLLAMA_API_KEY=your_api_key_here
 ```
 
-Optional lightweight model:
+The system connects to:
 
-```
-ollama pull mistral:7b
-```
+[https://ollama.com](https://ollama.com)
 
-Verify downloaded models:
 
-```
-ollama list
-```
+Supported example models:
+
+- meta-llama/llama-3-8b-instruct
+- mistralai/mistral-7b-instruct
+- gpt-oss models (if enabled)
 
 ---
 
-## Testing LLM Locally
+## Dataset Setup (Synthea)
 
-Run the model interactively:
+Download synthetic patient dataset from:
 
-```
-ollama run llama3:8b
-```
+[synthea](https://synthea.mitre.org/downloads)
 
-Test prompt:
+Extract CSV files into:
 
 ```
-Explain how seizures and cardiac arrhythmia can be genetically related.
+data/synthea/
 ```
 
-A meaningful response confirms successful setup.
+
+Minimum required files:
+
+- patients.csv
+- conditions.csv
+- observations.csv
+- encounters.csv
+
+These synthetic records avoid privacy concerns.
 
 ---
 
-## Dataset Setup
+## Build RAG Dataset
 
-### Synthetic Patient Data
-
-Edit or verify the following file:
+Generate vector database from Synthea:
 
 ```
-data/raw/patient_notes.txt
+python src/rag/build_rag_dataset.py
 ```
 
-Example content:
 
-```
-Patient developed hypotonia and skin rash at age 2.
-At age 4, recurrent seizures were observed.
-At age 6, ECG revealed cardiac arrhythmia.
-Family history includes sudden cardiac death in a maternal uncle.
-```
+This will:
 
-This dataset is synthetic and safe for academic use.
+- Process patient data
+- Create embeddings
+- Store in ChromaDB vectorstore
 
 ---
 
-## Running the Project
-
-From the project root directory, execute:
+## Running the Reasoning Pipeline
 
 ```
 python run_pipeline.py
 ```
 
-Expected output:
 
-* End-to-end reasoning pipeline execution
-* Generation of a diagnostic report file named `diagnostic_report.md`
+Output:
 
----
+```
+diagnostic_report.md
+```
 
-## Output Description
 
-The generated diagnostic report includes:
+Contains:
 
-* Ranked diagnostic hypotheses
-* Reasoning trace across multiple specialist agents
-* Evidence retrieved from the RAG knowledge base
-* Explainable, transparent decision support
-
-The system functions strictly as a decision-support tool and does not provide autonomous medical diagnosis.
+- Ranked diagnostic hypotheses
+- Multi-agent reasoning traces
+- Retrieved clinical evidence
 
 ---
 
-## AGI Justification
+## Running the User Interface
 
-The system is AGI-inspired rather than narrow AI because it demonstrates:
+Start the Streamlit UI:
 
-* Cross-domain reasoning across medical specialties
-* Long-term memory over multi-year patient timelines
-* Tool use through Retrieval-Augmented Generation
-* Autonomous hypothesis refinement using a ReAct reasoning loop
-* Self-critique via a Skeptic (Red-Team) agent
-* Human-in-the-loop oversight for safety and alignment
+```
+streamlit run app.py
+```
+
+Open browser:
+
+[localhost](http://localhost:8501)
+
+Users can:
+
+- Paste clinical history
+- Trigger AGI analysis
+- View diagnostic insights
 
 ---
 
-## Common Issues and Troubleshooting
+## How the AGI System Works
 
-### Ollama Not Responding
+1. Synthetic patient data ingestion
+2. Timeline construction
+3. RAG retrieval from vector DB
+4. Specialist agent analysis:
+   - Cardiology
+   - Neurology
+   - Genetics
+   - Pediatrics
+5. Skeptic agent critique
+6. Orchestrator synthesis
+7. Explainable diagnostic output
 
-* Restart the terminal
-* Ensure the Ollama service is running
-* Retry `ollama run llama3:8b`
+---
 
-### ChromaDB Errors
+## AGI Motivation
+
+Unlike narrow AI, this system demonstrates:
+
+- Cross-domain reasoning
+- Longitudinal memory over patient history
+- Tool-augmented knowledge retrieval
+- Multi-agent collaboration
+- Self-critical reasoning
+- Explainable outputs
+
+---
+
+## Troubleshooting
+
+### Encoding Errors
+
+Always use:
+
+```
+encoding="utf-8"
+```
+
+
+when writing files.
+
+---
+
+### ChromaDB Issues
 
 ```
 pip install --upgrade chromadb
 ```
 
-### spaCy Model Missing
+---
+
+### Missing Dataset Files
+
+Ensure CSV files exist in:
 
 ```
-python -m spacy download en_core_web_sm
+data/synthea/
 ```
 
 ---
 
-## Future Extensions
+### Streamlit Not Found
 
-* Add Cardiology and Genetics specialist agents
-* Replace manual reasoning loops with LangGraph state machines
-* Integrate real OMIM and PubMed datasets
-* Add quantitative evaluation metrics
-* Build a simple user interface for clinicians
+```
+pip install streamlit
+```
+
+---
+
+## Future Improvements
+
+- Real OMIM / PubMed integration
+- Timeline visualization UI
+- Evaluation benchmarks
+- Better medical entity normalization
+- Deployment as web application
+- Advanced multi-agent coordination
 
 ---
 
 ## Disclaimer
 
-This project is for academic and research purposes only. It does not provide medical advice and must not be used in real-world clinical settings.
+This system is for academic research only.
+It does not provide medical advice or diagnosis
+and must not be used in clinical decision-making.
 
 ---
 
-End of README Document
+
+
