@@ -25,10 +25,12 @@ Thumbs.db
 *.tmp
 
 # Local vector database files (optional)
-data/vectorstore/
+# data/vectorstore/
+
+# Gemini_Generated_Image_m0bcfvm0bcfvm0bc.png
 
 # Output files
-diagnostic_report.md
+# diagnostic_report.md
 
 # Environment variables
 .env.local
